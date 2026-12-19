@@ -4,7 +4,7 @@
 
 **A new touchscreen experience for the four-toolhead printer you already own.**
 
-[**Download Fluid**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluid) · [**See what Fluid adds**](#on-the-printer)
+[**Download Fluid**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluid) · [**Watch Fluid in action**](#fluid-in-action)
 
 <p>
   <img src="docs/media/home.png" width="480" alt="Fluid Home with all four toolheads, temperature and filament status">
@@ -51,11 +51,23 @@ Use the **All-in-One .bin** as the printer update file. The SSH app can download
 
 Open the firmware update page on the printer to check for compatible Fluid releases. You can also use a USB drive with the matching All-in-One image. Keep the printer powered until the update and restart are complete.
 
-## On the printer
+## Fluid in action
 
-| Pan and zoom the 3D bed mesh | Print status on the touchscreen |
+These clips show Fluid in use on a Snapmaker U1. Some are sped up to show the full interaction in a short loop.
+
+| Browse the four toolheads | Change the look of Fluid |
 | --- | --- |
-| <a href="docs/media/bed-mesh.png"><img src="docs/media/bed-mesh-in-motion.gif" width="480" alt="Recorded Fluid screen showing zoom and pan on a measured 3D bed mesh"></a> | <img src="docs/media/print.png" width="480" alt="Fluid print screen with model thumbnail, toolhead temperatures and print controls"> |
+| <img src="docs/media/toolheads.gif" width="420" alt="The full Fluid Home screen follows the selected toolhead and updates its filament and temperature cards"> | <img src="docs/media/appearance.gif" width="420" alt="Dragging the accent color slider changes the color preview in Fluid settings"> |
+
+| Pan and zoom the 3D bed mesh | Rotate the model and scrub its layers |
+| --- | --- |
+| <a href="docs/media/bed-mesh.png"><img src="docs/media/bed-mesh-in-motion.gif" width="420" alt="A measured 3D bed mesh moves and zooms in response to touch controls"></a> | <img src="docs/media/gcode-3d.gif" width="420" alt="The G-code Viewer rotates a Fluid nameplate and switches between the finished surface and earlier infill layers"> |
+
+| Follow the nozzle in Live 3D | Preview full-screen alerts |
+| --- | --- |
+| <img src="docs/media/live-3d.gif" width="420" alt="During a print, the nozzle marker moves and the rendered first layer fills in behind it"> | <img src="docs/media/alarm-preview.gif" width="420" alt="Previewing the horn and bell full-screen alert animations in Fluid settings"> |
+
+## On the printer
 
 - **Before you print.** See all four toolheads together, review material and color against the job, and inspect G-code layers or a 3D preview.
 - **While it prints.** Follow the active tool and the print's progress. Fluid Live 3D visualizes the moving nozzle and the path being laid down. Exclude an individual object when the job supports object exclusion.
@@ -63,8 +75,9 @@ Open the firmware update page on the printer to check for compatible Fluid relea
 - **Between jobs.** Inspect the bed mesh, work with files from local storage, USB or FTP, and adjust brightness, night mode and the screen's appearance. The touchscreen and Remote offer 30 languages.
 
 <details>
-<summary><strong>Layer preview and Fluid Remote</strong></summary>
+<summary><strong>Print screen, 2D layer preview and Fluid Remote</strong></summary>
 <br>
+<img src="docs/media/print.png" width="375" alt="Fluid print screen with model thumbnail, toolhead temperatures and print controls">
 <img src="docs/media/layers.png" width="375" alt="Fluid G-code layer preview with a layer slider">
 <img src="docs/media/remote.png" width="375" alt="Fluid Remote panel with View only and Control modes">
 </details>
