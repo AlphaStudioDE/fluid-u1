@@ -6,11 +6,15 @@
 
 [**Download Fluid**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluid) · [**See what Fluid adds**](#on-the-printer)
 
-<img src="docs/media/home.png" width="480" alt="Fluid Home with all four toolheads, temperature and filament status">
+<p>
+  <img src="docs/media/home.png" width="480" alt="Fluid Home with all four toolheads, temperature and filament status">
+</p>
 
-<img src="docs/media/u1-in-motion.gif" width="480" alt="Animated Fluid toolhead ribbon captured on a Snapmaker U1">
-
-<sub>Fluid Home and a close-up of the moving toolhead ribbon on the U1.</sub>
+<p>
+  <img src="docs/media/u1-in-motion.gif" width="480" alt="Animated Fluid toolhead ribbon captured on a Snapmaker U1">
+  <br>
+  <sub>A close-up of the animated toolhead ribbon on the U1.</sub>
+</p>
 
 </div>
 
