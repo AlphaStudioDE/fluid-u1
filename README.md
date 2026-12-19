@@ -10,12 +10,6 @@
   <img src="docs/media/home.png" width="480" alt="Fluid Home with all four toolheads, temperature and filament status">
 </p>
 
-<p>
-  <img src="docs/media/u1-in-motion.gif" width="480" alt="Animated Fluid toolhead ribbon captured on a Snapmaker U1">
-  <br>
-  <sub>A close-up of the animated toolhead ribbon on the U1.</sub>
-</p>
-
 </div>
 
 Fluid puts the things you reach for every day on the printer itself. See which tool is active, check the material before you start, and follow the print as it takes shape. The interface still runs on the U1's own touchscreen. The Mali-G52 powers 3D views, and Fluid synchronizes screen updates for smoother scrolling and transitions.
@@ -59,7 +53,7 @@ Open the firmware update page on the printer to check for compatible Fluid relea
 
 ## On the printer
 
-| Bed mesh in 3D | Print status on the touchscreen |
+| Pan and zoom the 3D bed mesh | Print status on the touchscreen |
 | --- | --- |
 | <a href="docs/media/bed-mesh.png"><img src="docs/media/bed-mesh-in-motion.gif" width="480" alt="Recorded Fluid screen showing zoom and pan on a measured 3D bed mesh"></a> | <img src="docs/media/print.png" width="480" alt="Fluid print screen with model thumbnail, toolhead temperatures and print controls"> |
 
