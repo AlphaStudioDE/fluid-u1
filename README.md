@@ -14,6 +14,22 @@
 
 Fluid puts the things you reach for every day on the printer itself. See which tool is active, check the material before you start, and follow the print as it takes shape. The interface still runs on the U1's own touchscreen. The Mali-G52 powers 3D views, and Fluid synchronizes screen updates for smoother scrolling and transitions.
 
+## Fluid in action
+
+These clips show Fluid in use on a Snapmaker U1. Some are sped up to show the full interaction in a short loop.
+
+| Browse the four toolheads | Change the look of Fluid |
+| --- | --- |
+| <img src="docs/media/toolheads.gif" width="420" alt="The full Fluid Home screen follows the selected toolhead and updates its filament and temperature cards"> | <img src="docs/media/appearance.gif" width="420" alt="Dragging the accent color slider changes the color preview in Fluid settings"> |
+
+| Pan and zoom the 3D bed mesh | Rotate the model and scrub its layers |
+| --- | --- |
+| <a href="docs/media/bed-mesh.png"><img src="docs/media/bed-mesh-in-motion.gif" width="420" alt="A measured 3D bed mesh moves and zooms in response to touch controls"></a> | <img src="docs/media/gcode-3d.gif" width="420" alt="The G-code Viewer rotates a Fluid nameplate and switches between the finished surface and earlier infill layers"> |
+
+| Follow the nozzle in Live 3D | Preview full-screen alerts |
+| --- | --- |
+| <img src="docs/media/live-3d.gif" width="420" alt="During a print, the nozzle marker moves and the rendered first layer fills in behind it"> | <img src="docs/media/alarm-preview.gif" width="420" alt="Previewing the horn and bell full-screen alert animations in Fluid settings"> |
+
 ## Install Fluid
 
 **Fluid 1.0.16 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing Fluid.
@@ -50,22 +66,6 @@ Use the **All-in-One .bin** as the printer update file. The SSH app can download
 ### Updating Fluid later
 
 Open the firmware update page on the printer to check for compatible Fluid releases. You can also use a USB drive with the matching All-in-One image. Keep the printer powered until the update and restart are complete.
-
-## Fluid in action
-
-These clips show Fluid in use on a Snapmaker U1. Some are sped up to show the full interaction in a short loop.
-
-| Browse the four toolheads | Change the look of Fluid |
-| --- | --- |
-| <img src="docs/media/toolheads.gif" width="420" alt="The full Fluid Home screen follows the selected toolhead and updates its filament and temperature cards"> | <img src="docs/media/appearance.gif" width="420" alt="Dragging the accent color slider changes the color preview in Fluid settings"> |
-
-| Pan and zoom the 3D bed mesh | Rotate the model and scrub its layers |
-| --- | --- |
-| <a href="docs/media/bed-mesh.png"><img src="docs/media/bed-mesh-in-motion.gif" width="420" alt="A measured 3D bed mesh moves and zooms in response to touch controls"></a> | <img src="docs/media/gcode-3d.gif" width="420" alt="The G-code Viewer rotates a Fluid nameplate and switches between the finished surface and earlier infill layers"> |
-
-| Follow the nozzle in Live 3D | Preview full-screen alerts |
-| --- | --- |
-| <img src="docs/media/live-3d.gif" width="420" alt="During a print, the nozzle marker moves and the rendered first layer fills in behind it"> | <img src="docs/media/alarm-preview.gif" width="420" alt="Previewing the horn and bell full-screen alert animations in Fluid settings"> |
 
 ## On the printer
 
