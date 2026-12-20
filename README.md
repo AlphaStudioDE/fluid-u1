@@ -2,7 +2,7 @@
 
 # Fluid for Snapmaker U1
 
-**A new touchscreen experience for the four-toolhead printer you already own.**
+**Four toolheads at a glance. A live 3D view of your print. All on the original U1 touchscreen.**
 
 [**Download Fluid**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluid) · [**Watch Fluid in action**](#fluid-in-action)
 
@@ -12,7 +12,9 @@
 
 </div>
 
-Fluid puts the things you reach for every day on the printer itself. See which tool is active, check the material before you start, and follow the print as it takes shape. The interface still runs on the U1's own touchscreen. The Mali-G52 powers 3D views, and Fluid synchronizes screen updates for smoother scrolling and transitions.
+Scroll through a folder full of prints, open a model and drag through its layers. Check the colors loaded in all four heads. Once the print starts, watch the nozzle trace the first layer in Live 3D.
+
+We unlocked the **Mali-G52 GPU** inside the U1, synchronized drawing with the display’s **45 Hz refresh cycle** and rebuilt the way the interface responds to touch. You can feel the difference as soon as you flick through a long file list. The text stays together as it moves, and you can stop the list where you want it.
 
 ## Fluid in action
 
@@ -67,12 +69,36 @@ Use the **All-in-One .bin** as the printer update file. The SSH app can download
 
 Open the firmware update page on the printer to check for compatible Fluid releases. You can also use a USB drive with the matching All-in-One image. Keep the printer powered until the update and restart are complete.
 
-## On the printer
+## What makes Fluid feel different
 
-- **Before you print.** See all four toolheads together, review material and color against the job, and inspect G-code layers or a 3D preview.
-- **While it prints.** Follow the active tool and the print's progress. Fluid Live 3D visualizes the moving nozzle and the path being laid down. Exclude an individual object when the job supports object exclusion.
-- **At the machine or across the room.** Pair Fluid Remote on your local network to view the touchscreen from a phone or computer. Choose **View only** or enable **Control** on the printer.
-- **Between jobs.** Inspect the bed mesh, work with files from local storage, USB or FTP, and adjust brightness, night mode and the screen's appearance. The touchscreen and Remote offer 30 languages.
+### Graphics acceleration on the original hardware
+
+We enabled the U1’s built-in Mali-G52 graphics processor and put it to work rendering interactive 3D views. The GPU draws the geometry, freeing CPU time for the rest of the interface. Rotate a model to check its orientation, zoom into the infill or tilt the bed mesh to see where the surface rises and dips. During a print, Live 3D draws the path as the nozzle moves.
+
+### Smooth scrolling without screen tearing
+
+The U1 display refreshes 45 times per second. The older factory interface updated about 30 times per second, so successive frames could stay on screen for different lengths of time. Fluid matches its animation timing to the panel and tracks where the LCD is scanning. Timing the screen updates this way prevents the visible split we used to see when scrolling through G-code files.
+
+### A lighter touch
+
+Fluid reads incoming touch events as they arrive. A wider touch target makes the narrow scrollbar easier to grab, and lifting your finger after a drag leaves the file underneath closed. If the event-driven input path becomes unavailable, the interface falls back to timed input checks.
+
+In a controlled test on a physical U1, **median touch-event pickup time fell from 8.35 ms to 0.08 ms**. We measured the delay between Linux reporting an input event and the interface reading it. The test used scripted gestures and compared two versions of Fluid. The display takes additional time to show the result.
+
+### Less work for the CPU
+
+For large folders, Fluid reuses a small set of tiles as you scroll and loads thumbnails in the background. It also caches image information and font measurements. In a separate U1 test, blending two screen snapshots took **1.03 ms instead of 4.79 ms** with identical output pixels.
+
+## From the first layer to the next print
+
+- **Find your file.** Browse local storage, USB or FTP. Switch between a list and a thumbnail grid. Return to the same scroll position when you go back.
+- **Catch a mismatch early.** Swipe in from the left to compare the job’s material and color requirements with the four loaded toolheads. The wizard flags missing information and asks you to check that the bed is clear.
+- **Check a specific layer.** Inspect the toolpath in 2D and schedule a pause before a chosen layer on compatible jobs. The original G-code stays intact.
+- **Save the rest of a batch.** If one part comes loose, select it on the plate and exclude it while the others continue printing. This requires a job with object information.
+- **See what went wrong.** Open the Assistant from the bottom edge to review events and troubleshooting steps. Choose full-screen alerts for faults you want to spot from across the room.
+- **Run another copy.** Clear the bed, then use Quick Print Again from the completion screen to repeat the job.
+- **Check in from another room.** Pair a phone or computer over your local network. Fluid Remote offers **View only** and **Control** modes. Compatible browsers can also show notifications.
+- **Make the screen yours.** Choose from 30 languages on the printer and in Remote. Adjust brightness, schedule night mode, pick an accent color and put frequently used actions in your shortcuts.
 
 <details>
 <summary><strong>Print screen, 2D layer preview and Fluid Remote</strong></summary>
@@ -82,13 +108,12 @@ Open the firmware update page on the printer to check for compatible Fluid relea
 <img src="docs/media/remote.png" width="375" alt="Fluid Remote panel with View only and Control modes">
 </details>
 
-## Fluid Labs and the community
+## Fluid Labs
 
-Fluid Labs is where the touchscreen branches out. Explore audio alerts and internet radio with compatible audio hardware, screen recording and timelapse tools, and experiments like Voice and Video. Some features require a compatible accessory, network access or a separate runtime.
-
-The on-screen add-on catalog brings Bespok3D and compatible integrations into Fluid. [PrismFlow](https://github.com/AlphaStudioDE/PrismFlow), [U1 Audio](https://github.com/AlphaStudioDE/U1-Audio) and [SnapHeater U1](https://github.com/AlphaStudioDE/SnapHeater-U1) are separate projects with their own setup instructions.
-
-And yes, the U1 can run Doom. The Games launcher takes separate USB packages, including [Doom 3](https://github.com/AlphaStudioDE/Doom-3-Fluid-U1), [Quake III](https://github.com/AlphaStudioDE/Quake-III-Fluid-U1) and [Retro Games](https://github.com/AlphaStudioDE/Retro-Games-Fluid-U1). Check each package for controller and game-data requirements.
+- **Camera and timelapse.** Open the live MJPEG stream in a compatible browser on your local network. Browse finished timelapses on the printer and export a clip to USB.
+- **Screen recording.** Record a workflow or capture a problem for a bug report. The floating controls stay accessible on the touchscreen and out of the recording.
+- **Audio.** With a compatible speaker, assign sounds to printer events or listen to internet radio.
+- **Add-ons.** Browse compatible extensions from the touchscreen while the printer is idle. Some integrations require additional hardware or a separate download.
 
 ## Feedback
 
