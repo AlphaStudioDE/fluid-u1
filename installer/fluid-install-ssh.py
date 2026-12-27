@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 import argparse
 import base64
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from dataclasses import dataclass
 import hashlib
+from http.client import HTTPException
 import ipaddress
 import json
 import locale
@@ -16,7 +18,6 @@ import shlex
 import socket
 import ssl
 import sys
-import tempfile
 import threading
 import time
 import uuid
@@ -24,7 +25,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import certifi
 import paramiko
@@ -38,6 +39,8 @@ from fluid_installer_theme import (
 MAGIC = bytes.fromhex("88 1a 47 df")
 LIMIT = 1024**3
 BLOCK = 256 * 1024
+PART = 256 * 1024
+CHANNELS = 24
 STATE_HOME = "LOCALAPPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"
 DATA_DIR = Path(os.environ.get(STATE_HOME) or Path.home() / ".config") / "FluidU1 Installer"
 SHA256 = re.compile(r"[0-9a-fA-F]{64}")
@@ -84,7 +87,6 @@ import os
 from pathlib import Path
 import shutil
 import sys
-import tempfile
 from urllib.request import urlopen
 
 def klipper_status(fields):
@@ -126,10 +128,215 @@ def report_error(error):
     sys.exit(1)
 """
 
-STAGE = REMOTE_COMMON + """
+RECEIVE = REMOTE_COMMON + """
+import fcntl
+from http.client import HTTPException
 import re
+import signal
+import socket
+import threading
+import time
+from urllib.request import Request
 
-def stage():
+PART = 262144
+FOLDER = Path('/userdata/gcodes/firmware')
+BUSY = 'Na drukarce działa już aktualizacja.'
+addresses = socket.getaddrinfo
+socket.getaddrinfo = lambda *args, **options: sorted(
+    addresses(*args, **options), key=lambda row: row[0] != socket.AF_INET)
+
+def finish(text, code):
+    try:
+        print(text, flush=True)
+    finally:
+        os._exit(code)
+
+class Image:
+    def __init__(self, size, expected):
+        self.size, self.expected = size, expected
+        self.count = (size + PART - 1) // PART
+        self.target = FOLDER / ('Fluid-' + expected[:16] + '.bin')
+        self.work = FOLDER / ('.fluid-upload-' + expected[:16])
+        self.guard = threading.Lock()
+        self.arriving = self.feeding = 0
+        self.error = None
+        self.work.mkdir(exist_ok=True)
+        flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+        self.data = os.open(self.work / 'image.part', flags, 0o600)
+        os.fchmod(self.data, 0o644)
+        self.marks = os.open(self.work / 'parts', flags, 0o600)
+        self.have = bytearray(os.pread(self.marks, self.count, 0).ljust(self.count, bytes(1)))
+        self.stored = sum(self.length(index) for index in range(self.count) if self.have[index])
+
+    def length(self, index):
+        return min(PART, self.size - index * PART)
+
+    def missing(self):
+        return [index for index in range(self.count) if not self.have[index]]
+
+    def moved(self, amount):
+        with self.guard:
+            self.arriving += amount
+
+    def store(self, index, data):
+        if index == 0 and not data.startswith(bytes.fromhex('88 1a 47 df')):
+            raise RuntimeError('Nieprawidłowy nagłówek obrazu.')
+        at = index * PART
+        try:
+            while data:
+                written = os.pwrite(self.data, data, at)
+                data, at = data[written:], at + written
+            with self.guard:
+                if not self.have[index]:
+                    os.pwrite(self.marks, bytes([1]), index)
+                    self.have[index] = 1
+                    self.stored += self.length(index)
+        except OSError as error:
+            raise RuntimeError(str(error)) from error
+
+    def take(self, stream, index):
+        left, pieces = self.length(index), []
+        try:
+            while left:
+                piece = stream.read(min(left, 32768))
+                if not piece:
+                    raise EOFError('connection closed')
+                pieces.append(piece)
+                left -= len(piece)
+                self.moved(len(piece))
+            self.store(index, b''.join(pieces))
+        finally:
+            self.moved(left - self.length(index))
+
+    def feed(self, stream):
+        while len(head := stream.read(4)) == 4:
+            index = int.from_bytes(head, 'big')
+            if index >= self.count:
+                raise RuntimeError('Przesyłanie obrazu przerwane.')
+            self.take(stream, index)
+
+    def connection(self, client):
+        with self.guard:
+            self.feeding += 1
+        try:
+            with client, client.makefile('rb') as stream:
+                self.feed(stream)
+        except (OSError, EOFError):
+            pass
+        except Exception as error:
+            self.error = error
+        finally:
+            with self.guard:
+                self.feeding -= 1
+
+    def listen(self, listener):
+        while True:
+            client = listener.accept()[0]
+            threading.Thread(target=self.connection, args=(client,), daemon=True).start()
+
+    def download(self, url, given_up):
+        failures, start = 0, self.stored
+        while (missing := self.missing()) and not given_up.is_set():
+            index, before = missing[0], self.stored
+            try:
+                with urlopen(Request(url, headers={'Range': 'bytes=%d-' % (index * PART)}), timeout=20) as source:
+                    if not source.geturl().startswith('https://'):
+                        raise OSError('HTTPS')
+                    if source.status != 206:
+                        for _ in range(index):
+                            source.read(PART)
+                    while index < self.count and not self.have[index] and not given_up.is_set():
+                        self.take(source, index)
+                        index += 1
+            except (OSError, EOFError, ValueError, HTTPException):
+                pass
+            except Exception as error:
+                self.error = error
+                return
+            failures = 0 if self.stored > before else failures + 1
+            if failures > (4 if self.stored > start else 1):
+                break
+            time.sleep(failures)
+        given_up.set()
+
+    def collect(self, url):
+        listener = socket.create_server(('127.0.0.1', 0), backlog=64)
+        threading.Thread(target=self.listen, args=(listener,), daemon=True).start()
+        given_up = threading.Event()
+        if url:
+            threading.Thread(target=self.download, args=(url, given_up), daemon=True).start()
+        else:
+            given_up.set()
+        shown = moved = offered = None
+        beat = 0
+        while self.stored < self.size:
+            if self.error:
+                raise self.error
+            now, reached = time.monotonic(), min(self.size, self.stored + self.arriving)
+            if reached != shown:
+                moved = now
+            if reached != shown or now - beat > 2:
+                shown, beat = reached, now
+                print('AT', reached, flush=True)
+            if url and offered is None and self.stored + self.arriving == 0 and now - moved > 20:
+                given_up.set()
+            if given_up.is_set() and not self.feeding and (offered is None or now - max(offered, moved) > 15):
+                offered = now
+                print('PORT', listener.getsockname()[1], bytes(self.have).hex()[1::2], flush=True)
+            if now - moved > 180:
+                raise RuntimeError('Przesyłanie obrazu przerwane.')
+            time.sleep(0.2)
+        listener.close()
+        print('AT', self.size, flush=True)
+
+    def valid(self):
+        os.fsync(self.data)
+        return file_sha(self.work / 'image.part') == self.expected
+
+    def clear(self):
+        os.ftruncate(self.marks, 0)
+        os.ftruncate(self.data, 0)
+        self.have, self.stored = bytearray(self.count), 0
+
+def take_over():
+    lock = open('/run/fluid-ssh-receive.lock', 'a+')
+    for attempt in range(100):
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError:
+            if attempt % 20 == 0:
+                lock.seek(0)
+                owner = lock.read().strip()
+                try:
+                    if b'fluid-ssh-receive' in Path('/proc', owner, 'cmdline').read_bytes():
+                        os.kill(int(owner), signal.SIGTERM if attempt < 40 else signal.SIGKILL)
+                except (OSError, ValueError):
+                    pass
+            time.sleep(0.1)
+    else:
+        raise RuntimeError(BUSY)
+    lock.truncate(0)
+    lock.write(str(os.getpid()))
+    lock.flush()
+    return lock
+
+def clean(keep):
+    for entry in FOLDER.iterdir():
+        if entry.name.startswith('.fluid-upload-') and entry != keep.work and not entry.is_symlink():
+            shutil.rmtree(entry, ignore_errors=True)
+        elif entry != keep.target and re.fullmatch('Fluid-[0-9a-f]{16}[.]bin', entry.name) and entry.is_file():
+            entry.unlink()
+
+def lifeline(image):
+    try:
+        image.feed(sys.stdin.buffer)
+    except Exception:
+        pass
+    os._exit(1)
+
+def receive():
+    size, expected, url = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     if os.geteuid() != 0:
         raise RuntimeError('Wymagany jest dostęp SSH jako root.')
     for path in ('/usr/bin/upfileUnpack', '/usr/bin/updateEngine', '/home/lava/bin/systemUpgrade.sh'):
@@ -137,57 +344,40 @@ def stage():
             raise RuntimeError('Nie rozpoznano aktualizatora Snapmaker U1.')
     require_no_hold()
     require_idle()
-    size, expected = int(sys.argv[1]), sys.argv[2]
-    directory = Path('/userdata/gcodes/firmware')
-    directory.mkdir(exist_ok=True)
-    destination = directory / ('Fluid-' + expected[:16] + '.bin')
-    for previous in directory.iterdir():
-        if previous != destination and re.fullmatch('Fluid-[0-9a-f]{16}[.]bin', previous.name) and previous.is_file():
-            previous.unlink()
-    if shutil.disk_usage(directory).free < 2 * size:
-        raise RuntimeError('Za mało wolnego miejsca na przesłanie i przygotowanie obrazu.')
-    digest = hashlib.sha256()
-    with tempfile.TemporaryDirectory(prefix='.fluid-upload-', dir=directory) as work:
-        partial = Path(work) / 'image.part'
-        print('READY', flush=True)
-        with partial.open('wb') as target:
-            remaining = size
-            while remaining:
-                block = sys.stdin.buffer.read(min(remaining, 262144))
-                if not block:
-                    raise RuntimeError('Przesyłanie obrazu przerwane.')
-                if remaining == size and not block.startswith(bytes.fromhex('88 1a 47 df')):
-                    raise RuntimeError('Nieprawidłowy nagłówek obrazu.')
-                target.write(block)
-                digest.update(block)
-                remaining -= len(block)
-            target.flush()
-            os.fsync(target.fileno())
-        if digest.hexdigest() != expected:
-            raise RuntimeError('Suma SHA-256 obrazu na U1 się nie zgadza.')
-        require_no_hold()
-        require_idle()
-        os.replace(partial, destination)
-    print(destination.name, flush=True)
-
-try:
-    stage()
-except Exception as error:
-    report_error(error)
-"""
-
-CHECK = REMOTE_COMMON + """
-try:
-    if os.geteuid() != 0:
-        raise RuntimeError('Wymagany jest dostęp SSH jako root.')
-    for path in ('/usr/bin/upfileUnpack', '/usr/bin/updateEngine', '/home/lava/bin/systemUpgrade.sh'):
-        if not Path(path).is_file():
-            raise RuntimeError('Nie rozpoznano aktualizatora Snapmaker U1.')
+    with open('/run/fluid-ssh-installer.lock', 'a') as updater:
+        try:
+            fcntl.flock(updater, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(BUSY) from None
+    lock = take_over()
+    signal.signal(signal.SIGTERM, lambda *_: finish('ERROR ' + BUSY, 1))
+    FOLDER.mkdir(exist_ok=True)
+    image = Image(size, expected)
+    clean(image)
+    ready = image.target.is_file() and not image.target.is_symlink() and file_sha(image.target) == expected
+    if not ready:
+        if shutil.disk_usage(FOLDER).free < 2 * size - image.stored:
+            raise RuntimeError('Za mało wolnego miejsca na przesłanie i przygotowanie obrazu.')
+        threading.Thread(target=lifeline, args=(image,), daemon=True).start()
+        image.collect(url)
+        if not image.valid():
+            image.clear()
+            image.collect(url)
+            if not image.valid():
+                image.clear()
+                raise RuntimeError('Suma SHA-256 obrazu na U1 się nie zgadza.')
     require_no_hold()
     require_idle()
-    print('READY', flush=True)
+    if not ready:
+        os.replace(image.work / 'image.part', image.target)
+    shutil.rmtree(image.work, ignore_errors=True)
+    os.sync()
+    finish(image.target.name, 0)
+
+try:
+    receive()
 except Exception as error:
-    report_error(error)
+    finish('ERROR ' + str(error), 1)
 """
 
 LAUNCH = REMOTE_COMMON + """
@@ -373,6 +563,7 @@ class Release:
     target_firmware: str = ""
     checksum_url: str = ""
     install_metadata_url: str = ""
+    size: int = 0
 
 
 @dataclass(frozen=True)
@@ -398,12 +589,16 @@ def trusted():
     return context
 
 
-def fetch(url):
+def fetch(url, offset=0):
     require_https(url)
-    response = urlopen(url, timeout=15, context=trusted())
+    request = Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
+    response = urlopen(request, timeout=15, context=trusted())
     try:
         require_https(response.geturl())
-    except ValueError:
+        if offset and response.status != 206:
+            for _ in range(offset // PART):
+                response.read(PART)
+    except BaseException:
         response.close()
         raise
     return response
@@ -441,7 +636,8 @@ def github_assets(release):
         checksum_url = companion(name + ".sha256")
         if digest or checksum_url:
             yield Release(f"{tag} · {name}", asset["browser_download_url"], digest,
-                          checksum_url=checksum_url, install_metadata_url=companion(name + ".install.json"))
+                          checksum_url=checksum_url, install_metadata_url=companion(name + ".install.json"),
+                          size=asset["size"])
 
 
 def github_releases():
@@ -543,20 +739,62 @@ def check_image(path, sha256):
     return size
 
 
-def download(release, path, progress):
-    with fetch(release.url) as source, path.open("wb") as target:
-        total = int(source.headers.get("Content-Length", "0"))
-        size = 0
-        if total > LIMIT:
-            raise ValueError("Obraz przekracza 1 GiB.")
-        for block in iter(lambda: source.read(BLOCK), b""):
-            size += len(block)
-            if size > LIMIT:
-                raise ValueError("Obraz przekracza 1 GiB.")
-            target.write(block)
-            progress("Pobieranie obrazu", size, total)
-        if total and total != size:
-            raise ValueError("Pobrano niepełny obraz.")
+def release_size(release):
+    size = release.size
+    if not size:
+        with fetch(release.url) as response:
+            size = int(response.headers.get("Content-Length", "0"))
+    if size > LIMIT:
+        raise ValueError("Obraz przekracza 1 GiB.")
+    if size < len(MAGIC):
+        raise ValueError("Pobrano niepełny obraz.")
+    return size
+
+
+def part_length(size, index):
+    return min(PART, size - index * PART)
+
+
+class LocalImage:
+    url = ""
+
+    def __init__(self, path, size):
+        self.path, self.size = path, size
+
+    def parts(self, missing):
+        with self.path.open("rb") as source:
+            for index in missing:
+                source.seek(index * PART)
+                data = source.read(part_length(self.size, index))
+                if len(data) != part_length(self.size, index):
+                    raise ValueError("Plik zmienił się podczas przesyłania.")
+                yield index, data
+
+
+class OnlineImage:
+    def __init__(self, url, size):
+        self.url, self.size = url, size
+
+    def parts(self, missing):
+        waiting, failures = deque(missing), 0
+        while waiting:
+            position = waiting[0]
+            try:
+                with fetch(self.url, position * PART) as source:
+                    while waiting and waiting[0] - position < 16:
+                        data = source.read(part_length(self.size, position))
+                        if len(data) != part_length(self.size, position):
+                            raise OSError("Pobrano niepełny obraz.")
+                        if position == waiting[0]:
+                            waiting.popleft()
+                            failures = 0
+                            yield position, data
+                        position += 1
+            except (OSError, HTTPException):
+                failures += 1
+                if failures > 4:
+                    raise
+                time.sleep(failures)
 
 
 def is_u1(address):
@@ -704,44 +942,101 @@ def connect(client, address, login, password):
                    allow_agent=False, look_for_keys=False)
 
 
-def check_printer(address, login, password, confirm, confirm_changed):
-    line = None
-    while line is None:
+def send(client, stdin, port, parts, failures):
+    guard = threading.Lock()
+
+    def pump(write):
+        while True:
+            with guard:
+                try:
+                    part = next(parts, None)
+                except Exception as error:
+                    failures.append(error)
+                    client.close()
+                    return
+            if part is None:
+                return
+            write(part[0].to_bytes(4, "big") + part[1])
+
+    def channel(first):
+        try:
+            try:
+                line = client.get_transport().open_channel("direct-tcpip", ("127.0.0.1", port),
+                                                           ("127.0.0.1", 0), timeout=15)
+            except paramiko.ChannelException:
+                if first:
+                    pump(stdin.channel.sendall)
+                return
+            with line:
+                if first:
+                    for _ in range(CHANNELS - 1):
+                        threading.Thread(target=channel, args=(False,), daemon=True).start()
+                pump(line.sendall)
+                line.shutdown_write()
+                line.settimeout(60)
+                line.recv(1)
+        except (OSError, EOFError, AttributeError, paramiko.SSHException):
+            pass
+
+    threading.Thread(target=channel, args=(True,), daemon=True).start()
+
+
+def receive(client, image, sha256, progress):
+    source = RECEIVE.encode()
+    starter = f'import sys;exec(compile(sys.stdin.buffer.read({len(source)}),"fluid-ssh-receive","exec"))'
+    stdin, stdout, _stderr = client.exec_command(
+        shlex.join(["python3", "-c", starter, str(image.size), sha256, image.url]), timeout=40)
+    failures = []
+    label = "Pobieranie obrazu" if image.url else "Przesyłanie do U1"
+    try:
+        stdin.channel.sendall(source)
+        while line := stdout.readline():
+            word, _, rest = line.strip().partition(" ")
+            if word == "AT":
+                progress(label, int(rest), image.size)
+            elif word == "PORT":
+                label = "Przesyłanie do U1"
+                port, have = rest.split()
+                missing = [index for index, mark in enumerate(have) if mark == "0"]
+                send(client, stdin, int(port), image.parts(missing), failures)
+            elif word == "ERROR":
+                raise RuntimeError(rest or "U1 nie uruchomiła odbioru pliku przez SSH.")
+            elif word == f"Fluid-{sha256[:16]}.bin":
+                return word
+        raise EOFError("U1 nie uruchomiła odbioru pliku przez SSH.")
+    except (OSError, EOFError, paramiko.SSHException):
+        if failures:
+            raise RuntimeError(str(failures[0])) from failures[0]
+        raise
+
+
+def deliver(address, login, password, image, sha256, confirm, confirm_changed, progress, note):
+    reached, lost = -1, 0
+
+    def follow(label, amount, total):
+        nonlocal reached, lost
+        if amount >= reached:
+            lost = 0 if amount > reached else lost
+            reached = amount
+        progress(label, amount, total)
+
+    while True:
         try:
             with ssh_client(address, confirm) as client:
                 connect(client, address, login, password)
-                line = command_line(client, CHECK)
+                return receive(client, image, sha256, follow)
         except paramiko.BadHostKeyException as error:
             if not confirm_changed(address, key_fingerprint(error.key), key_fingerprint(error.expected_key)):
                 raise
             remember_key(address, error.key)
-    if line != "READY":
-        raise RuntimeError(line.removeprefix("ERROR ") or "U1 nie uruchomiła odbioru pliku przez SSH.")
-
-
-def upload(address, login, password, path, size, sha256, confirm, progress):
-    with ssh_client(address, confirm) as client:
-        connect(client, address, login, password)
-        command = shlex.join(["python3", "-c", STAGE, str(size), sha256])
-        stdin, stdout, _stderr = client.exec_command(command, timeout=30)
-        greeting = stdout.readline().strip()
-        if greeting != "READY":
-            raise RuntimeError(greeting.removeprefix("ERROR ") or
-                               "U1 nie uruchomiła odbioru pliku przez SSH.")
-        with path.open("rb") as source:
-            sent = 0
-            while sent < size:
-                block = source.read(min(BLOCK, size - sent))
-                if not block:
-                    raise RuntimeError("Plik zmienił się podczas przesyłania.")
-                stdin.write(block)
-                sent += len(block)
-                progress("Przesyłanie do U1", sent, size)
-        stdin.channel.shutdown_write()
-        result = stdout.readline().strip()
-        if result != f"Fluid-{sha256[:16]}.bin" or stdout.channel.recv_exit_status():
-            raise RuntimeError(result.removeprefix("ERROR ") or "U1 nie potwierdziła zapisu obrazu.")
-        return result
+        except paramiko.AuthenticationException:
+            raise
+        except (OSError, EOFError, paramiko.SSHException):
+            lost += 1
+            if reached < 0 or lost > 20:
+                raise
+            note("Czekam na ponowne połączenie z U1…")
+            time.sleep(min(2 * lost, 10))
 
 
 def command_line(client, source, *args):
@@ -848,6 +1143,8 @@ class Installer:
         self.catalog = catalog
         self.path = None
         self.discovered = ()
+        self.hold = False
+        self.track = deque()
         self.sha = tk.StringVar(root)
         self.address = tk.StringVar(root)
         self.selected = tk.StringVar(root)
@@ -1086,16 +1383,17 @@ class Installer:
             self.status.pack_forget()
 
     def close(self):
-        if self.busy:
+        if self.busy and self.hold:
             self.theme.confirm(self.root, "Operacja w toku", "Poczekaj na zakończenie bieżącej operacji.",
                                symbol="restart")
         else:
             self.root.destroy()
 
-    def work(self, label, action, done, failed=None):
+    def work(self, label, action, done, failed=None, hold=False):
         if self.busy:
             return
-        self.busy = True
+        self.busy, self.hold = True, hold
+        self.track.clear()
         self.language.state(("disabled",))
         self.notice(label)
         self.bar.configure(mode="indeterminate", maximum=100, value=0)
@@ -1115,6 +1413,20 @@ class Installer:
     def error(self, error):
         self.notice(str(error), "Error.TLabel")
 
+    def pace(self, label, size, total):
+        now = time.monotonic()
+        if self.track and (self.track[-1][0] != label or self.track[-1][2] > size):
+            self.track.clear()
+        self.track.append((label, now, size))
+        while now - self.track[0][1] > 10:
+            self.track.popleft()
+        _label, since, before = self.track[0]
+        if now - since < 2 or size <= before:
+            return ""
+        speed = (size - before) / (now - since)
+        left = round((total - size) / speed)
+        return f" · {speed / 1024**2:.1f} MiB/s · {left // 60}:{left % 60:02}"
+
     def poll(self):
         while True:
             try:
@@ -1123,14 +1435,12 @@ class Installer:
                 break
             if kind == "progress":
                 label, size, total = data
-                amount = f"{size / 1024**2:.1f} MiB"
-                if total:
-                    amount += f" / {total / 1024**2:.1f} MiB"
-                    if str(self.bar.cget("mode")) == "indeterminate":
-                        self.bar.stop()
-                        self.bar.configure(mode="determinate", maximum=1)
-                    self.bar.configure(value=min(1, size / total))
-                self.notice(f"{self.tr(label)} · {amount}")
+                if str(self.bar.cget("mode")) == "indeterminate":
+                    self.bar.stop()
+                    self.bar.configure(mode="determinate", maximum=1)
+                self.bar.configure(value=min(1, size / total))
+                self.notice(f"{self.tr(label)} · {size / 1024**2:.1f} / {total / 1024**2:.1f} MiB"
+                            f"{self.pace(label, size, total)}")
             elif kind == "status":
                 self.notice(data)
             elif kind == "ask":
@@ -1229,7 +1539,7 @@ class Installer:
         self.combo.configure(values=values, state="readonly" if values else "disabled")
         if values:
             self.combo.current(values.index(previous) if previous in values else 0)
-            self.catalog_help.configure(text=self.tr("Sprawdzimy sumę SHA-256 przed przesłaniem obrazu."))
+            self.catalog_help.configure(text=self.tr("Drukarka sama pobierze obraz i sprawdzi jego sumę SHA-256."))
         else:
             self.selected.set(self.tr("Brak dostępnych wydań"))
             self.catalog_help.configure(text=self.tr("Możesz wskazać obraz .bin w zakładce Plik lokalny."))
@@ -1376,19 +1686,19 @@ class Installer:
             self.events.put(("confirm", (host, fingerprint, result)))
             return result.get()
 
-        check_printer(address, user, password, confirm, self.changed_key)
-        with tempfile.TemporaryDirectory(prefix="fluid-installer-") as directory:
-            if release:
-                source = Path(directory) / "download.bin"
-                sha = release_checksum(release)
-                gui_sha256, target_firmware = release_identity(release, sha)
-                download(release, source, progress)
-            else:
-                sha = self.local_sha
-                gui_sha256, target_firmware = local_identity(source, sha)
-            size = check_image(source, sha)
-            filename = upload(address, user, password, source, size, sha, confirm, progress)
-            return Staged(filename, address, user, password, sha, gui_sha256, target_firmware)
+        def note(text):
+            self.events.put(("status", text))
+
+        if release:
+            sha = release_checksum(release)
+            gui_sha256, target_firmware = release_identity(release, sha)
+            image = OnlineImage(release.url, release_size(release))
+        else:
+            sha = self.local_sha
+            gui_sha256, target_firmware = local_identity(source, sha)
+            image = LocalImage(source, check_image(source, sha))
+        filename = deliver(address, user, password, image, sha, confirm, self.changed_key, progress, note)
+        return Staged(filename, address, user, password, sha, gui_sha256, target_firmware)
 
     def staged(self, staging):
         if staging.gui_sha256:
@@ -1434,7 +1744,7 @@ class Installer:
                                  translate=self.tr, confirm_key=self.changed_key)
 
         self.work("Uruchamianie fabrycznego aktualizatora…", run, self.update_finished,
-                  lambda error: self.update_finished((False, str(error))))
+                  lambda error: self.update_finished((False, str(error))), hold=True)
 
     def update_finished(self, result):
         self.render_page = lambda: self.update_finished(result)
