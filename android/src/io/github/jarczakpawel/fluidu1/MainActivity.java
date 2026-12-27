@@ -33,6 +33,9 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     private static final int OFFLINE_SCREEN_MS = 120000;
     private static final int LOST_SCREEN_MS = 10000;
     private static final int PAUSE_MS = 3000;
+    private static final int WAITING_MS = 600000;
+    private static final int PICTURE_MS = 1500;
+    private static final int ANSWER_MS = 4500;
 
     private final Handler handler = new Handler();
     private Link link;
@@ -42,13 +45,14 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     private GLSurfaceView view;
     private Panel panel;
     private Welcome welcome;
+    private Notice notice;
     private PowerManager power;
     private PowerManager.WakeLock wakeLock;
     private Locale spoken;
     private boolean resumed, front = true, off, awake = true, swallow, starting, unplugged;
-    private boolean printerOn = true, printerReady = true;
+    private boolean printerOn = true, printerReady = true, updating;
     private int state, tries, wantedStorage;
-    private long lost, paused;
+    private long lost, paused, pressed;
 
     private final Runnable idle = new Runnable() {
         @Override
@@ -66,6 +70,23 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
                 }
             });
             view.requestRender();
+        }
+    };
+    private final Runnable check = new Runnable() {
+        @Override
+        public void run() {
+            if (live() && link.pictured < pressed) {
+                link.refresh();
+                handler.postDelayed(answer, ANSWER_MS);
+            }
+        }
+    };
+    private final Runnable answer = new Runnable() {
+        @Override
+        public void run() {
+            if (live() && link.heard < pressed) {
+                link.greet();
+            }
         }
     };
     private final Runnable connect = new Runnable() {
@@ -137,6 +158,8 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         root.addView(view);
         welcome = new Welcome(this);
         root.addView(welcome);
+        notice = new Notice(this, link.update);
+        root.addView(notice, notice.place());
         panel = new Panel(this, options, link);
         root.addView(panel);
         setContentView(root);
@@ -158,6 +181,15 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         unplugged = link.battery.plugged == 0;
         restoreTimeout();
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        if (!link.update.loading()) {
+            link.update.clean();
+        }
+        link.update.listen(new Runnable() {
+            @Override
+            public void run() {
+                updated();
+            }
+        });
         link.listen(this);
         connect(getIntent());
     }
@@ -226,6 +258,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         handler.removeCallbacksAndMessages(null);
         unregisterReceiver(events);
         link.listen(null);
+        link.update.listen(null);
         restoreTimeout();
         if (isFinishing()) {
             link.close();
@@ -311,8 +344,8 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         }
         if (link.open(accessory)) {
             tries = 0;
-        } else if (tries++ < 20) {
-            handler.postDelayed(connect, 300);
+        } else {
+            handler.postDelayed(connect, tries++ < 20 ? 300 : 5000);
         }
     }
 
@@ -400,8 +433,34 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
 
     private void show() {
         boolean online = state == Link.ONLINE;
-        link.view(online && resumed && awake);
+        link.view(live());
         welcome.show(awake && !(online && printerReady), starting ? Link.WAITING : state, printerReady, maySet());
+        notice.show(awake && online && printerReady && link.update.ready()
+                && (updating || options.updateDue(link.update.code())));
+    }
+
+    private void updated() {
+        if (link.update.complete()) {
+            link.update.install(this);
+        }
+        show();
+    }
+
+    void updateNow() {
+        updating = true;
+        panel.close();
+        link.update.start();
+        show();
+    }
+
+    void updateLater() {
+        updating = false;
+        options.updateLater(link.update.code());
+        show();
+    }
+
+    private boolean live() {
+        return state == Link.ONLINE && resumed && awake;
     }
 
     private boolean dark() {
@@ -447,7 +506,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     private void sleep() {
         handler.removeCallbacks(idle);
         starting = false;
-        boolean waiting = options.touchWakes() && state == Link.ONLINE;
+        boolean waiting = options.touchWakes() && state == Link.ONLINE && !link.battery.weak();
         if (awake) {
             awake = false;
             panel.close();
@@ -456,7 +515,9 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
             show();
         }
         light(waiting ? 0.01f : 0f);
-        if (!waiting) {
+        if (waiting) {
+            handler.postDelayed(idle, WAITING_MS);
+        } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             if (resumed && !dark()) {
                 shortTimeout();
@@ -496,7 +557,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     }
 
     void savePower(boolean on) {
-        options.set("touch_wakes", !on);
+        options.set("full_off", on);
         if (on && !maySet()) {
             askSettings();
         }
@@ -677,8 +738,13 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
                 wake(true);
             } else {
                 touched();
+                handler.removeCallbacks(check);
+                handler.removeCallbacks(answer);
                 if (panel.open()) {
                     link.wakePrinter();
+                } else {
+                    pressed = SystemClock.uptimeMillis();
+                    handler.postDelayed(check, PICTURE_MS);
                 }
             }
         }

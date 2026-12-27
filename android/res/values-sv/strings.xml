@@ -6,6 +6,12 @@
     <string name="connected">Ansluten till skrivaren</string>
     <string name="settings">Inställningar</string>
     <string name="settings_hint">Inställningar: Bakåtknappen eller tryck med tre fingrar</string>
+    <string name="update_title">Ny version av appen</string>
+    <string name="update_text">Installerad: %1$s. Skrivaren har %2$s och installerar den via kabeln, utan internet.</string>
+    <string name="update_now">Uppdatera</string>
+    <string name="update_later">Senare</string>
+    <string name="update_loading">Kopierar från skrivaren…</string>
+    <string name="update_failed">Det gick inte att kopiera den nya versionen. Försök igen.</string>
     <string name="section_screen">Skärm</string>
     <string name="rotation">Rotation</string>
     <string name="automatic">Automatisk</string>

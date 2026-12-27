@@ -6,6 +6,12 @@
     <string name="connected">已连接到打印机</string>
     <string name="settings">设置</string>
     <string name="settings_hint">设置：按返回键或用三根手指点按</string>
+    <string name="update_title">应用有新版本</string>
+    <string name="update_text">已安装 %1$s，打印机内有 %2$s，可通过数据线安装，无需联网。</string>
+    <string name="update_now">更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_loading">正在从打印机复制…</string>
+    <string name="update_failed">无法复制新版本，请重试。</string>
     <string name="section_screen">屏幕</string>
     <string name="rotation">旋转</string>
     <string name="automatic">自动</string>

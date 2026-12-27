@@ -6,6 +6,12 @@
     <string name="connected">プリンターに接続しました</string>
     <string name="settings">設定</string>
     <string name="settings_hint">設定：戻るボタン、または3本指でタップ</string>
+    <string name="update_title">アプリの新しいバージョン</string>
+    <string name="update_text">インストール済み：%1$s。プリンターにある%2$sを、インターネットなしでケーブル経由でインストールします。</string>
+    <string name="update_now">更新</string>
+    <string name="update_later">後で</string>
+    <string name="update_loading">プリンターからコピー中…</string>
+    <string name="update_failed">新しいバージョンをコピーできませんでした。もう一度お試しください。</string>
     <string name="section_screen">画面</string>
     <string name="rotation">回転</string>
     <string name="automatic">自動</string>

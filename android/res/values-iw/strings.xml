@@ -6,6 +6,12 @@
     <string name="connected">מחובר למדפסת</string>
     <string name="settings">הגדרות</string>
     <string name="settings_hint">הגדרות: לחצן חזרה או הקשה בשלוש אצבעות</string>
+    <string name="update_title">גרסה חדשה של האפליקציה</string>
+    <string name="update_text">מותקנת: %1$s. במדפסת יש גרסה %2$s והיא תותקן דרך הכבל, ללא אינטרנט.</string>
+    <string name="update_now">עדכון</string>
+    <string name="update_later">מאוחר יותר</string>
+    <string name="update_loading">מעתיק מהמדפסת…</string>
+    <string name="update_failed">לא ניתן היה להעתיק את הגרסה החדשה. נסו שוב.</string>
     <string name="section_screen">מסך</string>
     <string name="rotation">סיבוב</string>
     <string name="automatic">אוטומטי</string>

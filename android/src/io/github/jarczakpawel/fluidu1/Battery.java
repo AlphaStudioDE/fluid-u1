@@ -67,6 +67,10 @@ final class Battery extends BroadcastReceiver {
         return status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
     }
 
+    boolean weak() {
+        return level >= 0 && level < 15 && !charging();
+    }
+
     private void read(Intent intent) {
         int scale = Math.max(1, intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
         level = Math.max(0, Math.min(100, intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / scale));

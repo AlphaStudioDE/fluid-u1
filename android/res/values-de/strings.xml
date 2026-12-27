@@ -6,6 +6,12 @@
     <string name="connected">Mit dem Drucker verbunden</string>
     <string name="settings">Einstellungen</string>
     <string name="settings_hint">Einstellungen: Zurück-Taste oder mit drei Fingern tippen</string>
+    <string name="update_title">Neue App-Version</string>
+    <string name="update_text">Installiert: %1$s. Der Drucker hat %2$s und installiert sie über das Kabel, ohne Internet.</string>
+    <string name="update_now">Aktualisieren</string>
+    <string name="update_later">Später</string>
+    <string name="update_loading">Wird vom Drucker kopiert…</string>
+    <string name="update_failed">Die neue Version konnte nicht kopiert werden. Versuche es noch einmal.</string>
     <string name="section_screen">Bildschirm</string>
     <string name="rotation">Drehung</string>
     <string name="automatic">Automatisch</string>

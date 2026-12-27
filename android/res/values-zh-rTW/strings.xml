@@ -6,6 +6,12 @@
     <string name="connected">已連接到印表機</string>
     <string name="settings">設定</string>
     <string name="settings_hint">設定：按返回鍵或用三根手指點按</string>
+    <string name="update_title">應用程式有新版本</string>
+    <string name="update_text">已安裝 %1$s，印表機內有 %2$s，可透過傳輸線安裝，不需網路。</string>
+    <string name="update_now">更新</string>
+    <string name="update_later">稍後</string>
+    <string name="update_loading">正在從印表機複製…</string>
+    <string name="update_failed">無法複製新版本，請再試一次。</string>
     <string name="section_screen">螢幕</string>
     <string name="rotation">旋轉</string>
     <string name="automatic">自動</string>

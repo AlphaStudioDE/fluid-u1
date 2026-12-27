@@ -6,6 +6,12 @@
     <string name="connected">프린터에 연결됨</string>
     <string name="settings">설정</string>
     <string name="settings_hint">설정: 뒤로 버튼 또는 세 손가락으로 탭</string>
+    <string name="update_title">앱 새 버전</string>
+    <string name="update_text">설치된 버전: %1$s. 프린터에 있는 %2$s을(를) 인터넷 없이 케이블로 설치합니다.</string>
+    <string name="update_now">업데이트</string>
+    <string name="update_later">나중에</string>
+    <string name="update_loading">프린터에서 복사하는 중…</string>
+    <string name="update_failed">새 버전을 복사하지 못했습니다. 다시 시도하세요.</string>
     <string name="section_screen">화면</string>
     <string name="rotation">회전</string>
     <string name="automatic">자동</string>

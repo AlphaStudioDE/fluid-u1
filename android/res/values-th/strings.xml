@@ -6,6 +6,12 @@
     <string name="connected">เชื่อมต่อกับเครื่องพิมพ์แล้ว</string>
     <string name="settings">การตั้งค่า</string>
     <string name="settings_hint">การตั้งค่า: ปุ่มย้อนกลับหรือแตะด้วยสามนิ้ว</string>
+    <string name="update_title">แอปเวอร์ชันใหม่</string>
+    <string name="update_text">ติดตั้งแล้ว: %1$s เครื่องพิมพ์มี %2$s และจะติดตั้งผ่านสายโดยไม่ใช้อินเทอร์เน็ต</string>
+    <string name="update_now">อัปเดต</string>
+    <string name="update_later">ภายหลัง</string>
+    <string name="update_loading">กำลังคัดลอกจากเครื่องพิมพ์…</string>
+    <string name="update_failed">คัดลอกเวอร์ชันใหม่ไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="section_screen">หน้าจอ</string>
     <string name="rotation">การหมุน</string>
     <string name="automatic">อัตโนมัติ</string>

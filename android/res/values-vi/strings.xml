@@ -6,6 +6,12 @@
     <string name="connected">Đã kết nối với máy in</string>
     <string name="settings">Cài đặt</string>
     <string name="settings_hint">Cài đặt: nút Quay lại hoặc chạm bằng ba ngón tay</string>
+    <string name="update_title">Phiên bản ứng dụng mới</string>
+    <string name="update_text">Đã cài: %1$s. Máy in có %2$s và cài qua cáp, không cần internet.</string>
+    <string name="update_now">Cập nhật</string>
+    <string name="update_later">Để sau</string>
+    <string name="update_loading">Đang sao chép từ máy in…</string>
+    <string name="update_failed">Không sao chép được phiên bản mới. Hãy thử lại.</string>
     <string name="section_screen">Màn hình</string>
     <string name="rotation">Xoay</string>
     <string name="automatic">Tự động</string>

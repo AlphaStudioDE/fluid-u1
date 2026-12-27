@@ -6,6 +6,12 @@
     <string name="connected">Forbundet til printeren</string>
     <string name="settings">Indstillinger</string>
     <string name="settings_hint">Indstillinger: Tilbage-knappen eller tryk med tre fingre</string>
+    <string name="update_title">Ny version af appen</string>
+    <string name="update_text">Installeret: %1$s. Printeren har %2$s og installerer den via kablet, uden internet.</string>
+    <string name="update_now">Opdater</string>
+    <string name="update_later">Senere</string>
+    <string name="update_loading">Kopierer fra printeren…</string>
+    <string name="update_failed">Den nye version kunne ikke kopieres. Prøv igen.</string>
     <string name="section_screen">Skærm</string>
     <string name="rotation">Rotation</string>
     <string name="automatic">Automatisk</string>
@@ -32,7 +38,7 @@
     <string name="storage_choose">Mappe…</string>
     <string name="storage_this">Brug denne mappe</string>
     <string name="storage_note">Printeren ser det delte sted som et USB-drev.</string>
-    <string name="storage_visible">synligt på printeren som USB</string>
+    <string name="storage_visible">vises på printeren som USB</string>
     <string name="storage_unsupported">Vælg selve SD-kortet på listen</string>
     <string name="section_sound">Lyd</string>
     <string name="speaker">Højttaler</string>

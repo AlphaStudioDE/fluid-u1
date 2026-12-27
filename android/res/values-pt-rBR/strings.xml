@@ -6,6 +6,12 @@
     <string name="connected">Conectado à impressora</string>
     <string name="settings">Configurações</string>
     <string name="settings_hint">Configurações: botão Voltar ou toque com três dedos</string>
+    <string name="update_title">Nova versão do aplicativo</string>
+    <string name="update_text">Instalada: %1$s. A impressora tem a %2$s e a instala pelo cabo, sem internet.</string>
+    <string name="update_now">Atualizar</string>
+    <string name="update_later">Mais tarde</string>
+    <string name="update_loading">Copiando da impressora…</string>
+    <string name="update_failed">Não foi possível copiar a nova versão. Tente novamente.</string>
     <string name="section_screen">Tela</string>
     <string name="rotation">Rotação</string>
     <string name="automatic">Automática</string>

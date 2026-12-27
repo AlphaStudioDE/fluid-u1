@@ -6,6 +6,12 @@
     <string name="connected">Terhubung ke printer</string>
     <string name="settings">Pengaturan</string>
     <string name="settings_hint">Pengaturan: tombol Kembali atau ketuk dengan tiga jari</string>
+    <string name="update_title">Versi aplikasi baru</string>
+    <string name="update_text">Terpasang: %1$s. Printer memiliki %2$s dan memasangnya lewat kabel, tanpa internet.</string>
+    <string name="update_now">Perbarui</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_loading">Menyalin dari printer…</string>
+    <string name="update_failed">Versi baru tidak dapat disalin. Coba lagi.</string>
     <string name="section_screen">Layar</string>
     <string name="rotation">Rotasi</string>
     <string name="automatic">Otomatis</string>
@@ -15,7 +21,7 @@
     <string name="system">Sistem</string>
     <string name="timeout">Matikan layar</string>
     <string name="with_printer">Bersama printer</string>
-    <string name="never">Jangan pernah</string>
+    <string name="never">Tidak pernah</string>
     <string name="when_off">Saat layar mati</string>
     <string name="touch_wakes">Sentuh untuk menyala</string>
     <string name="fully_off">Hemat daya</string>

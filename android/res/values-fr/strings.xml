@@ -6,6 +6,12 @@
     <string name="connected">Connecté à l\'imprimante</string>
     <string name="settings">Réglages</string>
     <string name="settings_hint">Réglages : bouton Retour ou toucher à trois doigts</string>
+    <string name="update_title">Nouvelle version de l\'application</string>
+    <string name="update_text">Installée : %1$s. L\'imprimante contient la %2$s et l\'installe par le câble, sans internet.</string>
+    <string name="update_now">Mettre à jour</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_loading">Copie depuis l\'imprimante…</string>
+    <string name="update_failed">Impossible de copier la nouvelle version. Réessayez.</string>
     <string name="section_screen">Écran</string>
     <string name="rotation">Rotation</string>
     <string name="automatic">Automatique</string>

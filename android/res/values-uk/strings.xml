@@ -6,6 +6,12 @@
     <string name="connected">Підключено до принтера</string>
     <string name="settings">Налаштування</string>
     <string name="settings_hint">Налаштування: кнопка «Назад» або дотик трьома пальцями</string>
+    <string name="update_title">Нова версія застосунку</string>
+    <string name="update_text">Встановлено %1$s. У принтері є %2$s, вона встановиться кабелем без інтернету.</string>
+    <string name="update_now">Оновити</string>
+    <string name="update_later">Пізніше</string>
+    <string name="update_loading">Копіювання з принтера…</string>
+    <string name="update_failed">Не вдалося скопіювати нову версію. Спробуйте ще раз.</string>
     <string name="section_screen">Екран</string>
     <string name="rotation">Поворот</string>
     <string name="automatic">Авто</string>
@@ -28,7 +34,7 @@
     <string name="section_storage">Памʼять для принтера</string>
     <string name="storage_internal">Уся памʼять</string>
     <string name="storage_card">Картка SD</string>
-    <string name="storage_pick">Виберіть SD-карту та підтвердьте</string>
+    <string name="storage_pick">Виберіть картку SD та підтвердьте</string>
     <string name="storage_choose">Папка…</string>
     <string name="storage_this">Вибрати цю папку</string>
     <string name="storage_note">Принтер бачить це місце як USB-накопичувач.</string>

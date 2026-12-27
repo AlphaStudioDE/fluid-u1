@@ -2,10 +2,16 @@
 <resources>
     <string name="plug_in">وصّل هذا الجهاز بالطابعة بكابل USB</string>
     <string name="connecting">جارٍ الاتصال بالطابعة…</string>
-    <string name="printer_starting">الطابعة قيد التشغيل…</string>
+    <string name="printer_starting">جارٍ إقلاع الطابعة…</string>
     <string name="connected">متصل بالطابعة</string>
     <string name="settings">الإعدادات</string>
     <string name="settings_hint">الإعدادات: زر الرجوع أو النقر بثلاث أصابع</string>
+    <string name="update_title">إصدار جديد من التطبيق</string>
+    <string name="update_text">المثبّت: %1$s. لدى الطابعة الإصدار %2$s وتثبّته عبر الكابل دون إنترنت.</string>
+    <string name="update_now">تحديث</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_loading">جارٍ النسخ من الطابعة…</string>
+    <string name="update_failed">تعذّر نسخ الإصدار الجديد. حاول مرة أخرى.</string>
     <string name="section_screen">الشاشة</string>
     <string name="rotation">التدوير</string>
     <string name="automatic">تلقائي</string>

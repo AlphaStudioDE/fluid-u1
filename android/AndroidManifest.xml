@@ -20,6 +20,7 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -54,6 +55,12 @@
         <service
             android:name=".LinkService"
             android:exported="false" />
+
+        <provider
+            android:name=".UpdateProvider"
+            android:authorities="io.github.jarczakpawel.fluidu1.update"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <receiver
             android:name=".Radio"

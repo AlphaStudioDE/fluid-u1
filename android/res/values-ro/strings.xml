@@ -6,6 +6,12 @@
     <string name="connected">Conectat la imprimantă</string>
     <string name="settings">Setări</string>
     <string name="settings_hint">Setări: butonul Înapoi sau atingere cu trei degete</string>
+    <string name="update_title">Versiune nouă a aplicației</string>
+    <string name="update_text">Instalată: %1$s. Imprimanta are %2$s și o instalează prin cablu, fără internet.</string>
+    <string name="update_now">Actualizează</string>
+    <string name="update_later">Mai târziu</string>
+    <string name="update_loading">Se copiază de pe imprimantă…</string>
+    <string name="update_failed">Noua versiune nu a putut fi copiată. Încercați din nou.</string>
     <string name="section_screen">Ecran</string>
     <string name="rotation">Rotire</string>
     <string name="automatic">Automată</string>
@@ -18,7 +24,7 @@
     <string name="never">Niciodată</string>
     <string name="when_off">Când este oprit</string>
     <string name="touch_wakes">Se trezește la atingere</string>
-    <string name="fully_off">Economisire energie</string>
+    <string name="fully_off">Economisește energie</string>
     <string name="touch_wakes_note">Ecran negru la luminozitatea minimă. O atingere readuce imaginea. Consumă mai mult.</string>
     <string name="fully_off_note">Ecranul se oprește complet. Îl trezește butonul de pornire sau imprimanta.</string>
     <string name="printer_off_note">Când imprimanta este oprită, dispozitivul intră în repaus și economisește bateria. Se trezește odată cu ea.</string>

@@ -6,6 +6,12 @@
     <string name="connected">Połączono z drukarką</string>
     <string name="settings">Ustawienia</string>
     <string name="settings_hint">Ustawienia: przycisk Wstecz albo dotknięcie trzema palcami</string>
+    <string name="update_title">Nowa wersja aplikacji</string>
+    <string name="update_text">Masz %1$s, a w drukarce jest już %2$s. Zainstaluje się przez kabel, bez internetu.</string>
+    <string name="update_now">Aktualizuj</string>
+    <string name="update_later">Później</string>
+    <string name="update_loading">Kopiowanie z drukarki…</string>
+    <string name="update_failed">Nie udało się skopiować nowej wersji. Spróbuj ponownie.</string>
     <string name="section_screen">Ekran</string>
     <string name="rotation">Obrót</string>
     <string name="automatic">Automatyczny</string>

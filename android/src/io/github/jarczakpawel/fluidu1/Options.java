@@ -22,7 +22,7 @@ final class Options {
     }
 
     boolean touchWakes() {
-        return store.getBoolean("touch_wakes", false);
+        return !store.getBoolean("full_off", false);
     }
 
     int brightness() {
@@ -63,6 +63,15 @@ final class Options {
 
     int hints() {
         return store.getInt("hints", 0);
+    }
+
+    boolean updateDue(int code) {
+        return store.getInt("update_code", 0) != code
+                || Math.abs(System.currentTimeMillis() - store.getLong("update_later", 0)) > 3 * 86400000L;
+    }
+
+    void updateLater(int code) {
+        store.edit().putInt("update_code", code).putLong("update_later", System.currentTimeMillis()).commit();
     }
 
     int systemTimeout() {

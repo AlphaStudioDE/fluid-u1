@@ -6,6 +6,12 @@
     <string name="connected">Подключено к принтеру</string>
     <string name="settings">Настройки</string>
     <string name="settings_hint">Настройки: кнопка «Назад» или касание тремя пальцами</string>
+    <string name="update_title">Новая версия приложения</string>
+    <string name="update_text">Установлена %1$s. В принтере есть %2$s, она установится по кабелю без интернета.</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_loading">Копирование с принтера…</string>
+    <string name="update_failed">Не удалось скопировать новую версию. Попробуйте ещё раз.</string>
     <string name="section_screen">Экран</string>
     <string name="rotation">Поворот</string>
     <string name="automatic">Авто</string>

@@ -48,9 +48,13 @@ final class Link {
     private volatile int state = OFFLINE;
     private volatile boolean screenOn = true, printerReady = true, visible;
     private volatile int width, height;
+    private volatile boolean stale;
+    private volatile long refreshed;
+    volatile long heard, pictured;
     Files files;
     Sound sound;
     Battery battery;
+    final Update update;
 
     static synchronized Link get(Context context) {
         if (instance == null) {
@@ -67,6 +71,7 @@ final class Link {
         files = new Files(context, this);
         sound = new Sound(context, this);
         battery = new Battery(context, this);
+        update = new Update(context, this);
     }
 
     void listen(Listener listener) {
@@ -135,6 +140,7 @@ final class Link {
         files.stop();
         sound.stop();
         battery.stop();
+        update.stop();
         change(OFFLINE);
     }
 
@@ -149,6 +155,18 @@ final class Link {
     void view(boolean visible) {
         this.visible = visible;
         send(Protocol.message(Protocol.FROM_VIEW, visible ? 1 : 0, 0, 0));
+    }
+
+    void refresh() {
+        refreshed = SystemClock.uptimeMillis();
+        stale = false;
+        view(visible);
+    }
+
+    synchronized void greet() {
+        if (session != null && state == ONLINE) {
+            session.greet();
+        }
     }
 
     void wakePrinter() {
@@ -268,6 +286,9 @@ final class Link {
             spare.add(frame);
             ready.notifyAll();
         }
+        if (stale && SystemClock.uptimeMillis() - refreshed > 1000) {
+            refresh();
+        }
     }
 
     private final class Session {
@@ -275,7 +296,7 @@ final class Link {
         private final FileInputStream in;
         private final FileOutputStream out;
         private final int nonce = new Random().nextInt();
-        private volatile boolean running = true, leaving;
+        private volatile boolean running = true, leaving, synced;
 
         Session(ParcelFileDescriptor descriptor) {
             this.descriptor = descriptor;
@@ -311,6 +332,11 @@ final class Link {
                     }
                 }
             }.start();
+        }
+
+        void greet() {
+            synced = false;
+            send(hello());
         }
 
         void goodbye() {
@@ -354,7 +380,7 @@ final class Link {
             Protocol.put16(b, 26, Build.VERSION.SDK_INT);
             Protocol.put16(b, 28, width);
             Protocol.put16(b, 30, height);
-            Protocol.put32(b, 32, 0);
+            Protocol.put32(b, 32, Protocol.UPDATES);
             System.arraycopy(names, 0, b, 36, names.length);
             return b;
         }
@@ -400,7 +426,6 @@ final class Link {
         private void receive() throws IOException {
             byte[] rx = new byte[ROOM];
             int start = 0, end = 0;
-            boolean synced = false;
             while (running) {
                 if (rx.length - end < Protocol.BLOCK) {
                     System.arraycopy(rx, start, rx, 0, end - start);
@@ -412,6 +437,7 @@ final class Link {
                     return;
                 }
                 end += n;
+                heard = SystemClock.uptimeMillis();
                 if (!synced) {
                     int at = greeting(rx, start, end);
                     if (at < 0) {
@@ -492,6 +518,13 @@ final class Link {
                     break;
                 case Protocol.TO_MIC:
                     sound.record(rx, data, size, arg);
+                    break;
+                case Protocol.TO_APP:
+                    if (arg == 0) {
+                        update.offer(rx, data, size);
+                    } else {
+                        update.piece(rx, data, size);
+                    }
                     break;
                 case Protocol.TO_PING:
                     byte[] pong = Protocol.message(Protocol.FROM_PONG, 0, 0, size);
@@ -599,6 +632,7 @@ final class Link {
                     }
                     frame = spare.poll();
                 }
+                stale |= frame == null;
             }
             if (frame != null) {
                 int[] pixels = scratch;
@@ -618,6 +652,7 @@ final class Link {
                     frame.at[k] = filled;
                     at += 12;
                     if (codec.decode(rx, at, at + bytes, pixels, filled, w, total) < 0) {
+                        stale = true;
                         frame.count--;
                         android.util.Log.e("FluidU1", "picture " + w + "x" + h);
                     }
@@ -629,6 +664,7 @@ final class Link {
                 synchronized (ready) {
                     ready.add(frame);
                 }
+                pictured = SystemClock.uptimeMillis();
                 Listener listener = Link.this.listener;
                 if (listener != null) {
                     listener.onFrame();

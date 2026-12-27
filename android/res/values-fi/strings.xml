@@ -6,6 +6,12 @@
     <string name="connected">Yhdistetty tulostimeen</string>
     <string name="settings">Asetukset</string>
     <string name="settings_hint">Asetukset: Takaisin-painike tai kolmen sormen napautus</string>
+    <string name="update_title">Sovelluksen uusi versio</string>
+    <string name="update_text">Asennettu: %1$s. Tulostimessa on %2$s, ja se asentuu kaapelin kautta ilman nettiä.</string>
+    <string name="update_now">Päivitä</string>
+    <string name="update_later">Myöhemmin</string>
+    <string name="update_loading">Kopioidaan tulostimesta…</string>
+    <string name="update_failed">Uutta versiota ei voitu kopioida. Yritä uudelleen.</string>
     <string name="section_screen">Näyttö</string>
     <string name="rotation">Kierto</string>
     <string name="automatic">Automaattinen</string>
@@ -16,7 +22,7 @@
     <string name="timeout">Näytön sammutus</string>
     <string name="with_printer">Tulostimen mukana</string>
     <string name="never">Ei koskaan</string>
-    <string name="when_off">Kun näyttö on pois</string>
+    <string name="when_off">Näytön sammuttua</string>
     <string name="touch_wakes">Kosketus herättää</string>
     <string name="fully_off">Säästä virtaa</string>
     <string name="touch_wakes_note">Musta näyttö pienimmällä kirkkaudella. Yksi kosketus palauttaa kuvan. Kuluttaa enemmän virtaa.</string>

@@ -210,6 +210,16 @@ final class Panel extends FrameLayout {
         Words.turn(this);
         body.removeAllViews();
         header(text(R.string.app_name));
+        if (link.update.ready()) {
+            TextView update = button(text(R.string.update_now) + "  \u00b7  " + link.update.name(), true);
+            update.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    activity.updateNow();
+                }
+            });
+            row(update);
+        }
         section(R.string.section_screen);
         choice(R.string.rotation, new int[]{R.string.automatic, R.string.landscape, R.string.portrait},
                 options.rotation(), new Choice() {

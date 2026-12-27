@@ -6,6 +6,12 @@
     <string name="connected">Verbonden met de printer</string>
     <string name="settings">Instellingen</string>
     <string name="settings_hint">Instellingen: Terug-knop of tik met drie vingers</string>
+    <string name="update_title">Nieuwe versie van de app</string>
+    <string name="update_text">Geïnstalleerd: %1$s. De printer heeft %2$s en installeert die via de kabel, zonder internet.</string>
+    <string name="update_now">Bijwerken</string>
+    <string name="update_later">Later</string>
+    <string name="update_loading">Kopiëren vanaf de printer…</string>
+    <string name="update_failed">De nieuwe versie kon niet worden gekopieerd. Probeer het opnieuw.</string>
     <string name="section_screen">Scherm</string>
     <string name="rotation">Draaien</string>
     <string name="automatic">Automatisch</string>

@@ -6,6 +6,12 @@
     <string name="connected">Ligado à impressora</string>
     <string name="settings">Definições</string>
     <string name="settings_hint">Definições: botão Retroceder ou toque com três dedos</string>
+    <string name="update_title">Nova versão da aplicação</string>
+    <string name="update_text">Instalada: %1$s. A impressora tem a %2$s e instala-a pelo cabo, sem internet.</string>
+    <string name="update_now">Atualizar</string>
+    <string name="update_later">Mais tarde</string>
+    <string name="update_loading">A copiar da impressora…</string>
+    <string name="update_failed">Não foi possível copiar a nova versão. Tente novamente.</string>
     <string name="section_screen">Ecrã</string>
     <string name="rotation">Rotação</string>
     <string name="automatic">Automática</string>

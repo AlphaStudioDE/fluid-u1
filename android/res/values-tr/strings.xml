@@ -6,6 +6,12 @@
     <string name="connected">Yazıcıya bağlandı</string>
     <string name="settings">Ayarlar</string>
     <string name="settings_hint">Ayarlar: Geri tuşu veya üç parmakla dokunma</string>
+    <string name="update_title">Uygulamanın yeni sürümü</string>
+    <string name="update_text">Yüklü: %1$s. Yazıcıda %2$s var ve internet olmadan kablo üzerinden yüklenir.</string>
+    <string name="update_now">Güncelle</string>
+    <string name="update_later">Sonra</string>
+    <string name="update_loading">Yazıcıdan kopyalanıyor…</string>
+    <string name="update_failed">Yeni sürüm kopyalanamadı. Tekrar deneyin.</string>
     <string name="section_screen">Ekran</string>
     <string name="rotation">Döndürme</string>
     <string name="automatic">Otomatik</string>

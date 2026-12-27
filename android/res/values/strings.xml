@@ -7,6 +7,12 @@
     <string name="connected">Connected to the printer</string>
     <string name="settings">Settings</string>
     <string name="settings_hint">Settings: Back button or tap with three fingers</string>
+    <string name="update_title">New app version</string>
+    <string name="update_text">Installed: %1$s. The printer has %2$s and installs it over the cable, no internet needed.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_loading">Copying from the printer…</string>
+    <string name="update_failed">Could not copy the new version. Try again.</string>
     <string name="section_screen">Screen</string>
     <string name="rotation">Rotation</string>
     <string name="automatic">Automatic</string>

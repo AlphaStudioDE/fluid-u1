@@ -6,6 +6,12 @@
     <string name="connected">Pripojené k tlačiarni</string>
     <string name="settings">Nastavenia</string>
     <string name="settings_hint">Nastavenia: tlačidlo Späť alebo ťuknutie tromi prstami</string>
+    <string name="update_title">Nová verzia aplikácie</string>
+    <string name="update_text">Nainštalované: %1$s. Tlačiareň má %2$s a nainštaluje ju cez kábel, bez internetu.</string>
+    <string name="update_now">Aktualizovať</string>
+    <string name="update_later">Neskôr</string>
+    <string name="update_loading">Kopírovanie z tlačiarne…</string>
+    <string name="update_failed">Novú verziu sa nepodarilo skopírovať. Skúste to znova.</string>
     <string name="section_screen">Obrazovka</string>
     <string name="rotation">Otočenie</string>
     <string name="automatic">Automaticky</string>

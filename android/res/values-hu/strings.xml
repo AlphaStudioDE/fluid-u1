@@ -6,6 +6,12 @@
     <string name="connected">Csatlakoztatva a nyomtatóhoz</string>
     <string name="settings">Beállítások</string>
     <string name="settings_hint">Beállítások: Vissza gomb vagy koppintás három ujjal</string>
+    <string name="update_title">Új alkalmazásverzió</string>
+    <string name="update_text">Telepítve: %1$s. A nyomtatón megvan a(z) %2$s, és kábelen át, internet nélkül telepíti.</string>
+    <string name="update_now">Frissítés</string>
+    <string name="update_later">Később</string>
+    <string name="update_loading">Másolás a nyomtatóról…</string>
+    <string name="update_failed">Nem sikerült átmásolni az új verziót. Próbálja újra.</string>
     <string name="section_screen">Képernyő</string>
     <string name="rotation">Forgatás</string>
     <string name="automatic">Automatikus</string>

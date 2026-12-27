@@ -6,6 +6,12 @@
     <string name="connected">Connesso alla stampante</string>
     <string name="settings">Impostazioni</string>
     <string name="settings_hint">Impostazioni: tasto Indietro o tocco con tre dita</string>
+    <string name="update_title">Nuova versione dell\'app</string>
+    <string name="update_text">Installata: %1$s. La stampante ha la %2$s e la installa tramite il cavo, senza internet.</string>
+    <string name="update_now">Aggiorna</string>
+    <string name="update_later">Più tardi</string>
+    <string name="update_loading">Copia dalla stampante…</string>
+    <string name="update_failed">Impossibile copiare la nuova versione. Riprova.</string>
     <string name="section_screen">Schermo</string>
     <string name="rotation">Rotazione</string>
     <string name="automatic">Automatica</string>
