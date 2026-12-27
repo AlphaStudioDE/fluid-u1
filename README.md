@@ -32,9 +32,17 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 | --- | --- |
 | <img src="docs/media/live-3d.gif" width="420" alt="During a print, the nozzle marker moves and the rendered first layer fills in behind it"> | <img src="docs/media/alarm-preview.gif" width="420" alt="Previewing the horn and bell full-screen alert animations in FluidU1 settings"> |
 
+| Check both colors before you print | Pick the exact filament color |
+| --- | --- |
+| <img src="docs/media/two-colors-3d.gif" width="420" alt="A two-color block turns in the 3D view, its layers slide open and one toolhead is hidden to show the infill"> | <img src="docs/media/filament-color.gif" width="420" alt="Choosing a filament color from swatches, the full palette and RGB sliders"> |
+
+| Flip Clock | Cuckoo Clock | Carousel Clock |
+| --- | --- | --- |
+| <img src="docs/media/flip-clock.gif" width="270" alt="The flaps of the Flip Clock screensaver fall when the minute changes"> | <img src="docs/media/cuckoo-clock.gif" width="270" alt="The Cuckoo Clock screensaver with a swinging pendulum"> | <img src="docs/media/carousel-clock.gif" width="270" alt="The Carousel Clock screensaver with scrolling hours, minutes and seconds"> |
+
 ## Install FluidU1
 
-**FluidU1 1.0.17 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
+**FluidU1 1.0.18 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
 
 ### Which file do I need?
 
@@ -48,7 +56,7 @@ Open [GitHub Releases](https://github.com/jarczakpawel/fluid-u1/releases/latest)
 | **macOS** | `FluidU1-SSH-Installer-v…-macos-arm64.dmg` for Apple silicon, `…-macos-x86_64.dmg` for Intel |
 | **Linux x86_64** | `FluidU1-SSH-Installer-…-x86_64.AppImage` or `fluidu1-ssh-installer_…_amd64.deb` |
 
-Use the **All-in-One .bin** as the printer update file. The SSH app can download that image for you. The BIN Builder, component archives and manifests are for building or servicing releases. The `.sha256` files are for checking downloads.
+Use the **All-in-One .bin** as the printer update file. With the SSH installer the printer downloads that image by itself. The BIN Builder, component archives and manifests are for building or servicing releases. The `.sha256` files are for checking downloads.
 
 ### Option A · USB drive
 
@@ -65,6 +73,8 @@ Use the **All-in-One .bin** as the printer update file. The SSH app can download
 2. Open the installer on a computer connected to the same local network as your U1. On Linux, make the AppImage executable before opening it.
 3. Choose a FluidU1 release and select your printer. If the search cannot find it, enter the IP shown in the printer's network settings.
 4. Click **Install** and leave the printer powered until it has restarted and FluidU1 is running.
+
+The printer downloads the image straight from GitHub and checks it before installing. On our Wi-Fi that takes about a minute. If the connection drops, the installer continues from the same place. A printer without internet access gets the image from your computer.
 
 The apps are not code-signed. If Windows shows SmartScreen, choose **More info → Run anyway**. On macOS, allow the app in **System Settings → Privacy & Security**.
 
@@ -104,8 +114,12 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 - **Save the rest of a batch.** If one part comes loose, select it on the plate and exclude it while the others continue printing. This requires a job with object information.
 - **See what went wrong.** Open the Assistant from the bottom edge to review events and troubleshooting steps. Choose full-screen alerts for faults you want to spot from across the room.
 - **Run another copy.** Clear the bed, then use Quick Print Again from the completion screen to repeat the job.
-- **Check in from another room.** Pair a phone or computer over your local network. FluidU1 Remote offers **View only** and **Control** modes. Compatible browsers can also show notifications.
-- **Make the screen yours.** Choose from 30 languages on the printer and in Remote. Adjust brightness, schedule night mode, pick an accent color and put frequently used actions in your shortcuts.
+- **Know if the spool will last.** With Spoolman, FluidU1 compares the filament in the file with what is left on the spool. It warns you before the print, shows how long the filament will last and reminds you 15 minutes before it ends.
+- **Change your mind mid-print.** Temperature, fan and speed changes made by hand stay until the end of the print. **Undo changes** brings back the values from the file. Macros and timelapse can be started while printing.
+- **Pick any color.** Choose one of 24 swatches, set the RGB values or use the full palette. FluidU1 finds the closest color name in your language.
+- **Lock the screen.** Set a PIN so nobody changes a running print by accident.
+- **Get going again.** If an add-on keeps the printer from starting, choose **Start without plugins** on the screen, or plug in a USB drive with an empty file named `fluidu1-safe-start.txt`. Nothing gets deleted.
+- **Make the screen yours.** Choose from 30 languages on the printer and in Remote. Adjust brightness, schedule night mode, choose a clock for the screensaver, pick an accent color and put frequently used actions in your shortcuts.
 
 <details>
 <summary><strong>Print screen, 2D layer preview and FluidU1 Remote</strong></summary>
@@ -115,10 +129,45 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 <img src="docs/media/remote.png" width="375" alt="FluidU1 Remote panel with View only and Control modes">
 </details>
 
+## Your printer in the browser
+
+Open `http://<printer IP>/` on a computer or phone in the same network. The web panel is made of tiles. Move them, resize them and save your own layouts.
+
+<img src="docs/media/web-panel.png" width="850" alt="FluidU1 web panel with the four toolheads, printer screen, 3D model, temperatures and shortcuts">
+
+- **Watch and control.** Start a print, change temperatures, move the axes, check the bed mesh and run macros.
+- **Look before you print.** Browse your files and turn the model around in 3D. Go through it layer by layer, or show only one toolhead.
+- **Line up the next prints.** Nothing in the queue starts by itself. You start each print once the bed is clear.
+- **See the printer screen.** Turn on FluidU1 Remote in **Settings → FluidU1 Labs**. Watching needs no code. For **Control**, enter the PIN you set on the printer.
+
+<img src="docs/media/web-3d.png" width="850" alt="A two-color block in the 3D G-code view of the web panel, with layers and visible toolheads">
+
+The panel is available in English and Polish. Fluidd is still there at `http://<printer IP>/fluidd/`.
+
+## Quiet mode
+
+Open **Settings → Quiet mode** and choose **Quiet** or **Ultra quiet**. Fans slow down where they can, and the motion is smoothed so the motors hum less.
+
+<img src="docs/media/quiet-mode.png" width="420" alt="Quiet mode page with Off, Quiet and Ultra quiet">
+
+| Compared with the factory settings after calibration | Quiet | Ultra quiet |
+| --- | --- | --- |
+| Fans | 7 dB quieter | 8 dB quieter |
+| Fast travel moves | 12 dB quieter | 13 dB quieter |
+| Tool change | 5–6 dB quieter | 5–7 dB quieter |
+| Printing | 5–6 dB quieter | 5–7 dB quieter |
+| Print time | 1–3% longer | 4–10% longer |
+
+We measured these on our own U1 with a microphone next to it. Print times are calculated from sliced files.
+
 ## FluidU1 Labs
 
-- **FluidU1 Android.** Use an Android tablet or phone as a screen for the printer. Open `http://<printer IP>/tablet/` on the device, install the app and connect a USB cable to the printer.
-- **Camera and timelapse.** Open the live MJPEG stream in a compatible browser on your local network. Browse finished timelapses on the printer and export a clip to USB.
+- **FluidU1 Android.** Use an Android tablet or phone as a screen for the printer. Open `http://<printer IP>/tablet/` on the device, install the app and connect a USB cable to the printer. Later versions install over the same cable.
+- **External Display.** Connect a monitor through a USB to HDMI adapter with the MS9133 chip. Touch monitors work too.
+- **Tailscale and OctoEverywhere.** Reach your printer from outside your home. Scan the QR code on the printer and sign in with your own account.
+- **AI Connect.** Connect your own AI assistant to the printer. You approve it on the touchscreen and choose what it may do. It is off by default.
+- **Camera and timelapse.** Open the live MJPEG stream in a compatible browser on your local network. Adjust the picture of each camera and turn on an RTSP stream for recorders. Browse finished timelapses on the printer and export a clip to USB.
+- **[Snapphonic](https://github.com/DominikaJakubczyk/snapphonic).** Hear a melody when a print ends or something goes wrong, played by the motors.
 - **Screen recording.** Record a workflow or capture a problem for a bug report. The floating controls stay accessible on the touchscreen and out of the recording.
 - **Audio.** With a compatible speaker, assign sounds to printer events or listen to internet radio.
 - **Add-ons.** Browse compatible extensions from the touchscreen while the printer is idle. Some integrations require additional hardware or a separate download.
